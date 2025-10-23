@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica de Verbos Irregulares en Inglés</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .correct {
+            color: #28a745;
+        }
+        
+        .incorrect {
+            color: #dc3545;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input:disabled {
+            background-color: #f0f0f0;
+            color: #666;
+            cursor: not-allowed;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        input.correct-answer {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        input.wrong-answer {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-new {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-new:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-check {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-check:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-check:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .input-with-sound {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .input-with-sound input {
+            flex: 1;
+        }
+        
+        .sound-btn {
+            padding: 12px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .sound-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+        
+        .sound-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Práctica de Verbos Irregulares</h1>
+        
+        <div class="form-group">
+            <label for="mode">Modalidad de Práctica</label>
+            <select id="mode" onchange="changeMode()">
+                <option value="random">Aleatorio (cualquier forma)</option>
+                <option value="spanish">Infinitivo Español → Inglés</option>
+                <option value="infinitive">English Infinitive → Formas</option>
+            </select>
+        </div>
+        
+        <div class="score">
+            <div class="score-item">
+                <div class="score-label">Aciertos</div>
+                <div class="score-value correct" id="correctCount">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">Errores</div>
+                <div class="score-value incorrect" id="incorrectCount">0</div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="spanish">Español (Infinitivo)</label>
+            <input type="text" id="spanish" disabled>
+        </div>
+        
+        <div class="form-group">
+            <label for="infinitive">Infinitive (Infinitivo)</label>
+            <div class="input-with-sound">
+                <input type="text" id="infinitive">
+                <button class="sound-btn" onclick="speak('infinitive')" type="button">🔊</button>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="pastSimple">Past Simple (Pasado Simple)</label>
+            <div class="input-with-sound">
+                <input type="text" id="pastSimple">
+                <button class="sound-btn" onclick="speak('pastSimple')" type="button">🔊</button>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="pastParticiple">Past Participle (Participio Pasado)</label>
+            <div class="input-with-sound">
+                <input type="text" id="pastParticiple">
+                <button class="sound-btn" onclick="speak('pastParticiple')" type="button">🔊</button>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-new" onclick="newQuestion()">Nuevo Verbo</button>
+            <button class="btn-check" onclick="checkAnswer()" id="checkBtn" disabled>Comprobar</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        const verbs = [
+            {spanish: "ser/estar", infinitive: "be", pastSimple: "was/were", pastParticiple: "been"},
+            {spanish: "golpear", infinitive: "beat", pastSimple: "beat", pastParticiple: "beaten"},
+            {spanish: "convertirse", infinitive: "become", pastSimple: "became", pastParticiple: "become"},
+            {spanish: "empezar", infinitive: "begin", pastSimple: "began", pastParticiple: "begun"},
+            {spanish: "romper", infinitive: "break", pastSimple: "broke", pastParticiple: "broken"},
+            {spanish: "traer", infinitive: "bring", pastSimple: "brought", pastParticiple: "brought"},
+            {spanish: "construir", infinitive: "build", pastSimple: "built", pastParticiple: "built"},
+            {spanish: "comprar", infinitive: "buy", pastSimple: "bought", pastParticiple: "bought"},
+            {spanish: "atrapar", infinitive: "catch", pastSimple: "caught", pastParticiple: "caught"},
+            {spanish: "elegir", infinitive: "choose", pastSimple: "chose", pastParticiple: "chosen"},
+            {spanish: "venir", infinitive: "come", pastSimple: "came", pastParticiple: "come"},
+            {spanish: "costar", infinitive: "cost", pastSimple: "cost", pastParticiple: "cost"},
+            {spanish: "hacer", infinitive: "do", pastSimple: "did", pastParticiple: "done"},
+            {spanish: "dibujar", infinitive: "draw", pastSimple: "drew", pastParticiple: "drawn"},
+            {spanish: "beber", infinitive: "drink", pastSimple: "drank", pastParticiple: "drunk"},
+            {spanish: "conducir", infinitive: "drive", pastSimple: "drove", pastParticiple: "driven"},
+            {spanish: "comer", infinitive: "eat", pastSimple: "ate", pastParticiple: "eaten"},
+            {spanish: "caer", infinitive: "fall", pastSimple: "fell", pastParticiple: "fallen"},
+            {spanish: "sentir", infinitive: "feel", pastSimple: "felt", pastParticiple: "felt"},
+            {spanish: "encontrar", infinitive: "find", pastSimple: "found", pastParticiple: "found"},
+            {spanish: "volar", infinitive: "fly", pastSimple: "flew", pastParticiple: "flown"},
+            {spanish: "olvidar", infinitive: "forget", pastSimple: "forgot", pastParticiple: "forgotten"},
+            {spanish: "conseguir", infinitive: "get", pastSimple: "got", pastParticiple: "got/gotten"},
+            {spanish: "dar", infinitive: "give", pastSimple: "gave", pastParticiple: "given"},
+            {spanish: "ir", infinitive: "go", pastSimple: "went", pastParticiple: "gone"},
+            {spanish: "crecer", infinitive: "grow", pastSimple: "grew", pastParticiple: "grown"},
+            {spanish: "tener", infinitive: "have", pastSimple: "had", pastParticiple: "had"},
+            {spanish: "oír", infinitive: "hear", pastSimple: "heard", pastParticiple: "heard"},
+            {spanish: "esconder", infinitive: "hide", pastSimple: "hid", pastParticiple: "hidden"},
+            {spanish: "golpear", infinitive: "hit", pastSimple: "hit", pastParticiple: "hit"},
+            {spanish: "sostener", infinitive: "hold", pastSimple: "held", pastParticiple: "held"},
+            {spanish: "mantener", infinitive: "keep", pastSimple: "kept", pastParticiple: "kept"},
+            {spanish: "saber", infinitive: "know", pastSimple: "knew", pastParticiple: "known"},
+            {spanish: "dejar", infinitive: "leave", pastSimple: "left", pastParticiple: "left"},
+            {spanish: "perder", infinitive: "lose", pastSimple: "lost", pastParticiple: "lost"},
+            {spanish: "hacer", infinitive: "make", pastSimple: "made", pastParticiple: "made"},
+            {spanish: "significar", infinitive: "mean", pastSimple: "meant", pastParticiple: "meant"},
+            {spanish: "conocer", infinitive: "meet", pastSimple: "met", pastParticiple: "met"},
+            {spanish: "pagar", infinitive: "pay", pastSimple: "paid", pastParticiple: "paid"},
+            {spanish: "poner", infinitive: "put", pastSimple: "put", pastParticiple: "put"},
+            {spanish: "leer", infinitive: "read", pastSimple: "read", pastParticiple: "read"},
+            {spanish: "correr", infinitive: "run", pastSimple: "ran", pastParticiple: "run"},
+            {spanish: "decir", infinitive: "say", pastSimple: "said", pastParticiple: "said"},
+            {spanish: "ver", infinitive: "see", pastSimple: "saw", pastParticiple: "seen"},
+            {spanish: "vender", infinitive: "sell", pastSimple: "sold", pastParticiple: "sold"},
+            {spanish: "enviar", infinitive: "send", pastSimple: "sent", pastParticiple: "sent"},
+            {spanish: "cantar", infinitive: "sing", pastSimple: "sang", pastParticiple: "sung"},
+            {spanish: "sentarse", infinitive: "sit", pastSimple: "sat", pastParticiple: "sat"},
+            {spanish: "dormir", infinitive: "sleep", pastSimple: "slept", pastParticiple: "slept"},
+            {spanish: "hablar", infinitive: "speak", pastSimple: "spoke", pastParticiple: "spoken"},
+            {spanish: "gastar", infinitive: "spend", pastSimple: "spent", pastParticiple: "spent"},
+            {spanish: "estar de pie", infinitive: "stand", pastSimple: "stood", pastParticiple: "stood"},
+            {spanish: "nadar", infinitive: "swim", pastSimple: "swam", pastParticiple: "swum"},
+            {spanish: "tomar", infinitive: "take", pastSimple: "took", pastParticiple: "taken"},
+            {spanish: "enseñar", infinitive: "teach", pastSimple: "taught", pastParticiple: "taught"},
+            {spanish: "decir", infinitive: "tell", pastSimple: "told", pastParticiple: "told"},
+            {spanish: "pensar", infinitive: "think", pastSimple: "thought", pastParticiple: "thought"},
+            {spanish: "entender", infinitive: "understand", pastSimple: "understood", pastParticiple: "understood"},
+            {spanish: "ganar", infinitive: "win", pastSimple: "won", pastParticiple: "won"},
+            {spanish: "escribir", infinitive: "write", pastSimple: "wrote", pastParticiple: "written"}
+        ];
+
+        let currentVerb = null;
+        let hiddenField = null;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let currentMode = 'random';
+
+        function changeMode() {
+            currentMode = document.getElementById('mode').value;
+            newQuestion();
+        }
+
+        function speak(field) {
+            let text = '';
+            
+            if (field === 'infinitive') {
+                text = currentVerb.infinitive;
+            } else if (field === 'pastSimple') {
+                text = currentVerb.pastSimple.split('/')[0];
+            } else if (field === 'pastParticiple') {
+                text = currentVerb.pastParticiple.split('/')[0];
+            }
+            
+            if ('speechSynthesis' in window && text) {
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Tu navegador no soporta síntesis de voz');
+            }
+        }
+
+        function newQuestion() {
+            document.getElementById('message').classList.remove('show');
+            document.querySelectorAll('input').forEach(input => {
+                input.classList.remove('correct-answer', 'wrong-answer');
+                input.disabled = false;
+                input.value = '';
+            });
+            
+            currentVerb = verbs[Math.floor(Math.random() * verbs.length)];
+            
+            const fields = ['spanish', 'infinitive', 'pastSimple', 'pastParticiple'];
+            const values = [currentVerb.spanish, currentVerb.infinitive, currentVerb.pastSimple, currentVerb.pastParticiple];
+            
+            // Determinar qué campo mostrar según la modalidad
+            if (currentMode === 'random') {
+                // Modo aleatorio: muestra cualquier campo
+                hiddenField = Math.floor(Math.random() * 4);
+            } else if (currentMode === 'spanish') {
+                // Modo español: siempre muestra el español (campo 0)
+                hiddenField = 0;
+            } else if (currentMode === 'infinitive') {
+                // Modo infinitivo inglés: siempre muestra el infinitivo (campo 1)
+                hiddenField = 1;
+            }
+            
+            document.getElementById(fields[hiddenField]).value = values[hiddenField];
+            document.getElementById(fields[hiddenField]).disabled = true;
+            
+            document.getElementById('checkBtn').disabled = false;
+            
+            for (let i = 0; i < fields.length; i++) {
+                if (i !== hiddenField) {
+                    document.getElementById(fields[i]).focus();
+                    break;
+                }
+            }
+        }
+
+        function normalizeText(text) {
+            return text.toLowerCase().trim().replace(/\s+/g, ' ');
+        }
+
+        function checkAnswer() {
+            const spanishInput = normalizeText(document.getElementById('spanish').value);
+            const infinitiveInput = normalizeText(document.getElementById('infinitive').value);
+            const pastSimpleInput = normalizeText(document.getElementById('pastSimple').value);
+            const pastParticipleInput = normalizeText(document.getElementById('pastParticiple').value);
+            
+            const correctSpanish = normalizeText(currentVerb.spanish);
+            const correctInfinitive = normalizeText(currentVerb.infinitive);
+            const correctPastSimple = normalizeText(currentVerb.pastSimple);
+            const correctPastParticiple = normalizeText(currentVerb.pastParticiple);
+            
+            let allCorrect = true;
+            
+            if (hiddenField !== 0) {
+                if (spanishInput === correctSpanish) {
+                    document.getElementById('spanish').classList.add('correct-answer');
+                } else {
+                    document.getElementById('spanish').classList.add('wrong-answer');
+                    allCorrect = false;
+                }
+            }
+            
+            if (hiddenField !== 1) {
+                if (infinitiveInput === correctInfinitive) {
+                    document.getElementById('infinitive').classList.add('correct-answer');
+                } else {
+                    document.getElementById('infinitive').classList.add('wrong-answer');
+                    allCorrect = false;
+                }
+            }
+            
+            if (hiddenField !== 2) {
+                const pastSimpleOptions = correctPastSimple.split('/').map(s => s.trim());
+                if (pastSimpleOptions.includes(pastSimpleInput) || pastSimpleInput === correctPastSimple) {
+                    document.getElementById('pastSimple').classList.add('correct-answer');
+                } else {
+                    document.getElementById('pastSimple').classList.add('wrong-answer');
+                    allCorrect = false;
+                }
+            }
+            
+            if (hiddenField !== 3) {
+                const pastParticipleOptions = correctPastParticiple.split('/').map(s => s.trim());
+                if (pastParticipleOptions.includes(pastParticipleInput) || pastParticipleInput === correctPastParticiple) {
+                    document.getElementById('pastParticiple').classList.add('correct-answer');
+                } else {
+                    document.getElementById('pastParticiple').classList.add('wrong-answer');
+                    allCorrect = false;
+                }
+            }
+            
+            const messageDiv = document.getElementById('message');
+            if (allCorrect) {
+                correctAnswers++;
+                messageDiv.textContent = '¡Perfecto! ✓';
+                messageDiv.className = 'message success show';
+                document.getElementById('correctCount').textContent = correctAnswers;
+            } else {
+                incorrectAnswers++;
+                messageDiv.textContent = `Respuesta incorrecta. Respuestas correctas: ${currentVerb.spanish} → ${currentVerb.infinitive}, ${currentVerb.pastSimple}, ${currentVerb.pastParticiple}`;
+                messageDiv.className = 'message error show';
+                document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            }
+            
+            document.querySelectorAll('input').forEach(input => input.disabled = true);
+            document.getElementById('checkBtn').disabled = true;
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !document.getElementById('checkBtn').disabled) {
+                    checkAnswer();
+                }
+            });
+        });
+
+        newQuestion();
+    </script>
+</body>
+</html>
